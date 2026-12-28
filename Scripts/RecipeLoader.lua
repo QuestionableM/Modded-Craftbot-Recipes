@@ -1,5 +1,3 @@
-dofile("$CONTENT_40639a2c-bb9f-4d4f-b88c-41bfe264ffa8/Scripts/ModDatabase.lua")
-
 if not cmi_hideout_trader_storage then
 	cmi_hideout_trader_storage = {}
 end
@@ -94,37 +92,21 @@ local function cmi_sort_mods(tbl)
 end
 
 local function cmi_get_all_loaded_mods()
-	-- Unload everything in case the function is called again
-	ModDatabase.unloadDescriptions()
-	ModDatabase.unloadShapesets()
-	ModDatabase.unloadToolsets()
-
-	ModDatabase.loadDescriptions()
-	ModDatabase.loadShapesets()
-	ModDatabase.loadToolsets()
-
 	local v_loadedMods = {}
-	local v_modDbDescs = ModDatabase.databases.descriptions
 
-	for localId, _ in pairs(ModDatabase.databases.shapesets) do
-		if ModDatabase.isModLoaded(localId) then
-			v_loadedMods[localId] = v_modDbDescs[localId].fileId
+	for k, v in ipairs(sm.game.getActiveModUuids()) do
+		local modUuidStr = tostring(v)
+		local success, result = pcall(sm.json.open, "$CONTENT_" .. modUuidStr .. "/description.json")
+		if not success or result.type == "Custom Game" or type(result.fileId) ~= "number" then
+			goto skip_iteration
 		end
+
+		v_loadedMods[modUuidStr] = result.fileId
+		::skip_iteration::
 	end
 
-	-- Add tool mods into the list of loaded mods
-	for localId, _ in pairs(ModDatabase.databases.toolsets) do
-		if v_loadedMods[localId] == nil and ModDatabase.isModLoaded(localId) then
-			v_loadedMods[localId] = v_modDbDescs[localId].fileId
-		end
-	end
-
-	-- Exclude custom games from the list
-	for localId, _ in pairs(v_loadedMods) do
-		if v_modDbDescs[localId].type == "Custom Game" then
-			v_loadedMods[localId] = nil
-		end
-	end
+	-- Ignore Mod Database specifically
+	v_loadedMods["40639a2c-bb9f-4d4f-b88c-41bfe264ffa8"] = nil
 
 	return v_loadedMods
 end
