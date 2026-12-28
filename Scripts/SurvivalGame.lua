@@ -29,23 +29,6 @@ dofile( "$SURVIVAL_DATA/Scripts/game/managers/PatrolManager.lua" )
 dofile( "$CUSTOMIZATION_DATA/Scripts/game/quest_reward_util.lua" )
 dofile( "$CONTENT_DATA/Scripts/RecipeLoader.lua" )
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ---@class SurvivalGame : GameClass
 ---@field sv table
 ---@field cl table
@@ -56,6 +39,11 @@ SurvivalGame.enableRestrictions = true
 SurvivalGame.enableFuelConsumption = true
 SurvivalGame.enableAmmoConsumption = true
 SurvivalGame.enableUpgrade = true
+
+-- Disable the achievements as they are locked to vanilla survival anyways and create lots of spam in the logs
+for k, _ in pairs(sm.achievement) do
+	sm.achievement[k] = function(...) end
+end
 
 local SyncInterval = 400 -- 400 ticks | 10 seconds
 
@@ -269,7 +257,6 @@ function SurvivalGame.client_onClientDataUpdate( self, clientData, channel )
 		self:bindChatCommands()
 	end
 end
-
 
 function SurvivalGame.loadCraftingRecipes( self )
 	initialize_crafting_recipes()
